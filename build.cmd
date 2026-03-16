@@ -1,14 +1,9 @@
 @echo off
 cls
 
-.paket\paket.bootstrapper.exe
-if errorlevel 1 (
-  exit /b %errorlevel%
-)
+rem dotnet paket restore
+rem if errorlevel 1 (
+rem   exit /b %errorlevel%
+rem )
 
-.paket\paket.exe restore
-if errorlevel 1 (
-  exit /b %errorlevel%
-)
-
-packages\build\FAKE\tools\FAKE.exe build.fsx %*
+dotnet fake run build.fsx %*
