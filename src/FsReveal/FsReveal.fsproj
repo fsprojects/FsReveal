@@ -14,6 +14,7 @@
   <ItemGroup>
     <Compile Include="Domain.fs" />
     <Compile Include="Misc.fs" />
+    <Compile Include="RevealJs.fs" />
     <Compile Include="Markdown.fs" />
     <Compile Include="Formatting.fs" />
     <Compile Include="FsReveal.fs" />
@@ -21,7 +22,9 @@
 
   <ItemGroup>
     <None Include="template.html" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/" />
+    <None Include="template.cdn.html" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/" />
     <None Include="fsreveal.css" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/" />
+    <Content Include="reveal.js\**\*" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/reveal.js/" />
   </ItemGroup>
 
   <ItemGroup>

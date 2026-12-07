@@ -62,5 +62,6 @@ dotnet test src/FsReveal.Tests/FsReveal.Tests.fsproj -c Release
 
 ## Notes
 
-- The default template uses reveal.js 5 from a CDN. For offline use, place a reveal.js distribution in a local `reveal.js` folder (or set `FsRevealHelper.RevealJsFolder`) and adjust the template as needed.
+- The default template (`src/FsReveal/template.html`) uses local reveal.js 5 assets (`dist/` + `plugin/`). If `src/FsReveal/reveal.js/` is missing, FsReveal downloads the pinned reveal.js release (v5.2.1) on demand and caches it there (gitignored). A CDN-based template is also available as `src/FsReveal/template.cdn.html`.
+- For fully offline use, run once with internet (to cache reveal.js) or place a reveal.js distribution in `src/FsReveal/reveal.js/` (or set `FsRevealHelper.RevealJsFolder`).
 - NuGet packaging is optional/follow-up; the recommended workflow in this repo is source-first.

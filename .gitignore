@@ -168,6 +168,9 @@ packages/
 # Generated documentation folder
 docs/output/
 
+# Downloaded reveal.js assets (fetched on demand)
+src/FsReveal/reveal.js/
+
 # Temp folder used for publishing docs
 temp/
 

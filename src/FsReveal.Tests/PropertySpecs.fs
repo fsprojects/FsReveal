@@ -35,8 +35,8 @@ let ``can read properties from markdown``() =
     let properties = (md |> FsReveal.GetPresentationFromMarkdown).Properties
     Assert.Equal ("FsReveal", properties.["title"])
     Assert.Equal ("Introduction to FsReveal", properties.["description"]) 
-    Assert.Equal ("Night", properties.["theme"]) 
-    Assert.Equal ("default", properties.["transition"]) 
+    Assert.Equal ("night", properties.["theme"]) 
+    Assert.Equal ("slide", properties.["transition"]) 
 
 let defaultMD = """
 ***
@@ -65,4 +65,4 @@ let ``uses default properties if nothing is specified in markdown``() =
     Assert.Equal ("Presentation", properties.["title"]) 
     Assert.Empty properties.["description"]
     Assert.Equal ("night", properties.["theme"]) 
-    Assert.Equal ("default", properties.["transition"]) 
+    Assert.Equal ("slide", properties.["transition"]) 

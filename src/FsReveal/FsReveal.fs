@@ -1,5 +1,6 @@
 ﻿namespace FsReveal
 
+open System
 open System.IO
 open System.Collections.Generic
 open System.Text
@@ -22,16 +23,23 @@ type FsReveal private() =
         if Directory.Exists outDir |> not then 
             Directory.CreateDirectory outDir |> ignore
             printfn "Creating %s.." outDir
-        if Directory.Exists FsRevealHelper.RevealJsFolder then
-            printfn "Copy reveal.js files from %s to %s" FsRevealHelper.RevealJsFolder outDir
-            copyFiles (fun f -> f.ToLower().Contains("index.html")) FsRevealHelper.RevealJsFolder outDir
+        let revealJsFolder =
+            if RevealJs.LooksValid FsRevealHelper.RevealJsFolder then FsRevealHelper.RevealJsFolder
+            else
+                try RevealJs.Ensure FsRevealHelper.RevealJsFolder
+                with ex ->
+                    printfn "Reveal.js not available (%s). Skipping copy; template may use CDN." ex.Message
+                    FsRevealHelper.RevealJsFolder
+        if Directory.Exists revealJsFolder then
+            printfn "Copy reveal.js files from %s to %s" revealJsFolder outDir
+            copyFiles (fun f -> f.ToLower().Contains("index.html")) revealJsFolder outDir
             // delete overhead
             let readme = outDir @@ "README.md"
             if File.Exists readme then File.Delete(readme)
             let di = DirectoryInfo(outDir @@ "test")
             if di.Exists then di.Delete(true)
         else
-            printfn "Reveal.js folder not found at %s (skipping copy; template may use CDN)" FsRevealHelper.RevealJsFolder
+            printfn "Reveal.js folder not found at %s (skipping copy; template may use CDN)" revealJsFolder
         let template = File.ReadAllText(FsRevealHelper.TemplateFile)
         printfn "Apply template : %s" FsRevealHelper.TemplateFile
         let output = Formatting.GenerateHTML template presentation
@@ -48,7 +56,11 @@ type FsReveal private() =
 
     static let getPresentationFromScriptLines fsxFile fsiEvaluator lines = 
         let fsx = Formatting.preprocessing lines
-        Literate.ParseScriptString(fsx, ?path=Option.map Path.GetFullPath fsxFile, ?fsiEvaluator = fsiEvaluator) 
+        let evaluator =
+            match fsiEvaluator with
+            | Some _ -> fsiEvaluator
+            | None -> Some (new FSharp.Formatting.Literate.Evaluation.FsiEvaluator() :> FSharp.Formatting.Literate.Evaluation.IFsiEvaluator)
+        Literate.ParseScriptString(fsx, ?path=Option.map Path.GetFullPath fsxFile, ?fsiEvaluator = evaluator) 
         |> getPresentation
     
     static let getPresentationFromMarkdownLines mdFile fsiEvaluator lines = 

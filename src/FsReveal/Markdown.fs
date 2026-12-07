@@ -42,13 +42,20 @@ let getPresentation (doc : LiterateDocument) =
             | None -> Map.add key v map
             | _ -> map
 
+        let normalize key f (m:Map<string,string>) =
+            match Map.tryFind key m with
+            | Some v -> Map.add key (f v) m
+            | None -> m
+
         let properties = 
             map
             |> add "title" "Presentation"
             |> add "description" ""
             |> add "author" "unkown"
             |> add "theme" "night"
-            |> add "transition" "default"
+            |> add "transition" "slide"
+            |> normalize "theme" (fun (v:string) -> v.ToLowerInvariant())
+            |> normalize "transition" (fun (v:string) -> let v = v.ToLowerInvariant() in if v = "default" then "slide" else v)
         properties,slideData
     
     let wrappedInSection (properties:Map<_,_>) paragraphs = 

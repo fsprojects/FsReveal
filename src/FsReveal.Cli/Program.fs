@@ -111,8 +111,8 @@ let main argv =
         let srcDir = Path.Combine(__SOURCE_DIRECTORY__, "..", "FsReveal")
         FsRevealHelper.TemplateFile <- Path.Combine(srcDir, "template.html")
         FsRevealHelper.StyleFile <- Path.Combine(srcDir, "fsreveal.css")
-        let revealJs = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "reveal.js")
-        FsRevealHelper.RevealJsFolder <- if Directory.Exists revealJs then revealJs else ""
+        let bundledRevealJs = Path.GetFullPath(Path.Combine(srcDir, "reveal.js"))
+        FsRevealHelper.RevealJsFolder <- RevealJs.Ensure bundledRevealJs
 
         Directory.CreateDirectory(outputDir) |> ignore
         printfn "Generating slides from %s" input
