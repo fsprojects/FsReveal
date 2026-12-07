@@ -113,7 +113,6 @@ let ``should not render slide properties``() =
 //    |> shouldEqual (normalizeLineBreaks expectedOutput)
 
     let result =
-        Formatting.GenerateHTML testTemplate presentation.Document
+        Formatting.GenerateHTML testTemplate presentation
         |> normalizeLineBreaks
-    let result = normalizeLineBreaks expectedOutput
-    Assert.Equal (expectedOutput, result)
+    Assert.Equal(normalizeLineBreaks expectedOutput, result)

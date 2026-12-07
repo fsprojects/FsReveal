@@ -1,15 +1,66 @@
-FsReveal [![Build status](https://ci.appveyor.com/api/projects/status/rpwg3epbvv5fwq1p/branch/master)](https://ci.appveyor.com/project/fsprojects/fsreveal/branch/master)
-========
+# FsReveal [![Build status](https://ci.appveyor.com/api/projects/status/rpwg3epbvv5fwq1p/branch/master)](https://ci.appveyor.com/project/fsprojects/fsreveal/branch/master)
 
-_Inspried by two great works:_
+FsReveal parses Markdown or F# script files and generates [reveal.js](https://github.com/hakimel/reveal.js/) presentations.
 
-- [Reveal.js](http://lab.hakim.se/reveal-js/#/) by _Hakim El Hattab_
-- [FSharp.Formatting](https://github.com/tpetricek/FSharp.Formatting) by _Tomas Petricek_
-- FsReveal parses markdown and F# script file and generates reveal.js slides.
+Inspired by:
 
-#### See FsReveal slides in action
+- [Reveal.js](https://revealjs.com/) by Hakim El Hattab
+- [F# Formatting](https://github.com/fsprojects/FSharp.Formatting) by Tomas Petricek
 
-- [1st sample](http://kimsk.github.io/fsreveal-sample-fsx/FsReveal.html#/) generated from [FsReveal.fsx](https://github.com/kimsk/fsreveal-sample-fsx/blob/master/slides/FsReveal.fsx)
-- [2nd sample](http://kimsk.github.io/fsreveal-sample-md/FsReveal.html#/) generated from [FsReveal.md](https://github.com/kimsk/fsreveal-sample-md/blob/master/slides/FsReveal.md) ([raw](https://raw.githubusercontent.com/kimsk/fsreveal-sample-md/master/slides/FsReveal.md))
+It uses F# Formatting for Markdown/F# literate parsing and produces a self-contained HTML slide deck (reveal.js 5, CDN by default).
 
+## Requirements
 
+- .NET 10 SDK (see `global.json`)
+
+## Quick start (source-first)
+
+Generate a presentation:
+
+```bash
+dotnet run --project src/FsReveal.Cli/FsReveal.Cli.fsproj -c Release -- docs/slides/simple-slides.md output 8083
+# open http://localhost:8083
+```
+
+Arguments:
+
+```text
+[input.md|.fsx] [outputDir] [port]
+```
+
+Defaults: `docs/slides/simple-slides.md`, `output`, `8083`.
+
+The CLI starts a small web server (Giraffe), serves the generated `index.html`, watches the input file, and reloads the browser via WebSocket when the markdown changes.
+
+## Library usage
+
+The core API is in `src/FsReveal/FsReveal.fsproj`:
+
+```fsharp
+open FsReveal
+
+FsReveal.GenerateFromFile("slides.md", "output")
+```
+
+You can also control template/style/reveal.js locations via `FsRevealHelper` (`TemplateFile`, `StyleFile`, `RevealJsFolder`).
+
+## Slides format
+
+- `***` separates horizontal slides
+- `---` separates vertical slides
+- A leading list block can define presentation/slide properties (`- title : ...`, `- theme : ...`, etc.)
+- Speaker notes use lines starting with `' `
+
+See the examples in `docs/slides/`.
+
+## Build & test
+
+```bash
+dotnet build FsReveal.sln -c Release
+dotnet test src/FsReveal.Tests/FsReveal.Tests.fsproj -c Release
+```
+
+## Notes
+
+- The default template uses reveal.js 5 from a CDN. For offline use, place a reveal.js distribution in a local `reveal.js` folder (or set `FsRevealHelper.RevealJsFolder`) and adjust the template as needed.
+- NuGet packaging is optional/follow-up; the recommended workflow in this repo is source-first.
