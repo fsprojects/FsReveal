@@ -27,14 +27,14 @@ let getPresentation (doc : LiterateDocument) =
         spans |> List.map extractProperty
     
     // main section is separated by ***
-    let sections = splitBy (HorizontalRule('*', None)) doc.Paragraphs
+    let sections = splitParagraphs '*' doc.Paragraphs
     
     let head = sections.Head
     let hhead = [head] 
     let properties,slideData =
         let map,slideData =
             match sections.Head with
-            | [ ListBlock(_, spans, None) ] -> getProperties spans |> Map.ofList,sections.Tail
+            | [ ListBlock(_, spans, _) ] -> getProperties spans |> Map.ofList,sections.Tail
             | x -> Map.empty,sections
 
         let add key v map =
@@ -53,7 +53,7 @@ let getPresentation (doc : LiterateDocument) =
     
     let wrappedInSection (properties:Map<_,_>) paragraphs = 
         let attributes = properties |> Seq.map (fun kv -> sprintf "%s=\"%s\"" kv.Key kv.Value)
-        InlineHtmlBlock(sprintf "<section %s>" (String.Join(" ", attributes)), None, None) :: paragraphs @ [ InlineHtmlBlock("</section>", None, None) ]
+        InlineHtmlBlock(sprintf "<section %s>" (String.Join(" ", attributes)), None, MarkdownRange.zero) :: paragraphs @ [ InlineHtmlBlock("</section>", None, MarkdownRange.zero) ]
     
     let getParagraphsFromSlide slide = 
         match slide with
@@ -68,7 +68,7 @@ let getPresentation (doc : LiterateDocument) =
         let extractSlideData paragraphs = 
             let properties, data =
                 match paragraphs with
-                | ListBlock(_, spans, None) :: data -> 
+                | ListBlock(_, spans, _) :: data -> 
                     try 
                         getProperties spans, data
                     with _ -> [], paragraphs
@@ -80,7 +80,7 @@ let getPresentation (doc : LiterateDocument) =
         // sub-section is separated by ---
         let nestedSlides =
             paragraphs
-            |> splitBy (HorizontalRule('-', None))
+            |> splitParagraphs '-'
             |> List.map extractSlideData
 
         match nestedSlides with

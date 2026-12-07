@@ -8,7 +8,7 @@ open FSharp.Formatting.Markdown
 
 module FsRevealHelper = 
     // used to change the working directory
-    let mutable RevealJsFolder = __SOURCE_DIRECTORY__
+    let mutable RevealJsFolder = Path.Combine(__SOURCE_DIRECTORY__, "reveal.js")
     let mutable TemplateFile = Path.Combine(__SOURCE_DIRECTORY__,"template.html")
     let mutable StyleFile = Path.Combine(__SOURCE_DIRECTORY__,"fsreveal.css")
 
@@ -22,23 +22,29 @@ type FsReveal private() =
         if Directory.Exists outDir |> not then 
             Directory.CreateDirectory outDir |> ignore
             printfn "Creating %s.." outDir
-        printfn "Copy reveal.js files from %s to %s" FsRevealHelper.RevealJsFolder outDir
-        copyFiles (fun f -> f.ToLower().Contains("index.html")) FsRevealHelper.RevealJsFolder outDir
-        // delete overhead
-        File.Delete(outDir @@ "README.md")
-        let di = DirectoryInfo(outDir @@ "test")
-        if di.Exists then di.Delete(true)
+        if Directory.Exists FsRevealHelper.RevealJsFolder then
+            printfn "Copy reveal.js files from %s to %s" FsRevealHelper.RevealJsFolder outDir
+            copyFiles (fun f -> f.ToLower().Contains("index.html")) FsRevealHelper.RevealJsFolder outDir
+            // delete overhead
+            let readme = outDir @@ "README.md"
+            if File.Exists readme then File.Delete(readme)
+            let di = DirectoryInfo(outDir @@ "test")
+            if di.Exists then di.Delete(true)
+        else
+            printfn "Reveal.js folder not found at %s (skipping copy; template may use CDN)" FsRevealHelper.RevealJsFolder
         let template = File.ReadAllText(FsRevealHelper.TemplateFile)
         printfn "Apply template : %s" FsRevealHelper.TemplateFile
-        let output = Formatting.GenerateHTML template presentation.Document
+        let output = Formatting.GenerateHTML template presentation
         File.WriteAllText(outDir @@ outFile, output)
         let cssDir = outDir @@ "css" 
         printfn "Copy fsreveal.css style from %s to %s" FsRevealHelper.StyleFile cssDir
         if Directory.Exists cssDir |> not then 
             Directory.CreateDirectory cssDir |> ignore
             printfn "Creating %s.." cssDir
-
-        File.Copy(FsRevealHelper.StyleFile, cssDir @@ "fsreveal.css", true)
+        if File.Exists FsRevealHelper.StyleFile then
+            File.Copy(FsRevealHelper.StyleFile, cssDir @@ "fsreveal.css", true)
+        else
+            printfn "Style file not found: %s" FsRevealHelper.StyleFile
 
     static let getPresentationFromScriptLines fsxFile fsiEvaluator lines = 
         let fsx = Formatting.preprocessing lines
