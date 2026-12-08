@@ -15,11 +15,17 @@ It uses F# Formatting for Markdown/F# literate parsing and produces a self-conta
 
 ## Quick start (source-first)
 
-Generate a presentation:
+Run the canonical self-presentation (this repo's own slides, F# script evaluation + tooltips):
+
+```bash
+dotnet run --project src/FsReveal.Cli/FsReveal.Cli.fsproj -c Release -- src/presentations/FsReveal.fsx output 8083
+# open http://localhost:8083
+```
+
+Quick smoke example (simple Markdown slides):
 
 ```bash
 dotnet run --project src/FsReveal.Cli/FsReveal.Cli.fsproj -c Release -- docs/slides/simple-slides.md output 8083
-# open http://localhost:8083
 ```
 
 Arguments:
@@ -30,7 +36,7 @@ Arguments:
 
 Defaults: `docs/slides/simple-slides.md`, `output`, `8083`.
 
-The CLI starts a small web server (Giraffe), serves the generated `index.html`, watches the input file, and reloads the browser via WebSocket when the markdown changes.
+The CLI generates the deck, starts a small web server (Giraffe), serves `index.html`, watches the input file, and reloads the browser via WebSocket when the input changes.
 
 ## Library usage
 
