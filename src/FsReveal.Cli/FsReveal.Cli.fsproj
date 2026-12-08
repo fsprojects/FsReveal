@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+    <RunWorkingDirectory>$(MSBuildThisFileDirectory)..\..</RunWorkingDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FsReveal\FsReveal.fsproj" />
+  </ItemGroup>
+
+  <!-- Copy assets from the FsReveal project next to the executable so that the
+       CLI does not depend on the working directory or the source tree at runtime. -->
+  <ItemGroup>
+    <None Include="..\FsReveal\template.html" Link="template.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\FsReveal\template.cdn.html" Link="template.cdn.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\FsReveal\fsreveal.css" Link="fsreveal.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\FsReveal\reveal.js\**\*" LinkBase="reveal.js" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Update="FSharp.Core" Version="10.1.204" />
+    <PackageReference Include="Giraffe" Version="8.3.0" />
+  </ItemGroup>
+</Project>
