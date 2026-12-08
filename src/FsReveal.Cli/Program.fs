@@ -108,11 +108,13 @@ let main argv =
         eprintfn "Input file not found: %s" input
         1
     else
-        let srcDir = Path.Combine(__SOURCE_DIRECTORY__, "..", "FsReveal")
-        FsRevealHelper.TemplateFile <- Path.Combine(srcDir, "template.html")
-        FsRevealHelper.StyleFile <- Path.Combine(srcDir, "fsreveal.css")
-        let bundledRevealJs = Path.GetFullPath(Path.Combine(srcDir, "reveal.js"))
-        FsRevealHelper.RevealJsFolder <- RevealJs.Ensure bundledRevealJs
+        // Assets live next to the executable (copied by FsReveal.Cli.fsproj).
+        // RevealJs.Ensure downloads reveal.js once into this folder if the bundled
+        // copy is missing or incomplete; afterwards it is reused on every run.
+        let assetsDir = AppContext.BaseDirectory
+        FsRevealHelper.TemplateFile <- Path.Combine(assetsDir, "template.html")
+        FsRevealHelper.StyleFile <- Path.Combine(assetsDir, "fsreveal.css")
+        FsRevealHelper.RevealJsFolder <- RevealJs.Ensure (Path.Combine(assetsDir, "reveal.js"))
 
         Directory.CreateDirectory(outputDir) |> ignore
         printfn "Generating slides from %s" input

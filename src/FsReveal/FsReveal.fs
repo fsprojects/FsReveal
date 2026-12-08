@@ -8,10 +8,13 @@ open FSharp.Formatting.Literate
 open FSharp.Formatting.Markdown
 
 module FsRevealHelper = 
-    // used to change the working directory
-    let mutable RevealJsFolder = Path.Combine(__SOURCE_DIRECTORY__, "reveal.js")
-    let mutable TemplateFile = Path.Combine(__SOURCE_DIRECTORY__,"template.html")
-    let mutable StyleFile = Path.Combine(__SOURCE_DIRECTORY__,"fsreveal.css")
+    // Resolve assets relative to the location of the running assembly, so behavior
+    // does not depend on the current working directory. Override these properties
+    // before generation if you want to use assets from another location.
+    let private assetsDir = AppContext.BaseDirectory
+    let mutable RevealJsFolder = Path.Combine(assetsDir, "reveal.js")
+    let mutable TemplateFile = Path.Combine(assetsDir, "template.html")
+    let mutable StyleFile = Path.Combine(assetsDir, "fsreveal.css")
 
 type FsReveal private() = 
     static let defaultFileName (other:FileInfo) optInput = 

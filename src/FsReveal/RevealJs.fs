@@ -43,6 +43,8 @@ module RevealJs =
                     let src = Path.Combine(extractedRoot, name)
                     if Directory.Exists(src) then
                         copyFiles (fun _ -> false) src (Path.Combine(targetDir, name))
+                copyDir "dist"
+                copyDir "plugin"
                 let license = Path.Combine(extractedRoot, "LICENSE")
                 if File.Exists(license) then File.Copy(license, Path.Combine(targetDir, "LICENSE"), true)
                 if not (LooksValid targetDir) then
