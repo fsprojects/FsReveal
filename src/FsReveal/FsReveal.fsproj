@@ -4,11 +4,14 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageId>FsReveal</PackageId>
+    <Version>2.0.0</Version>
     <Description>FsReveal parses markdown or F# script files and generates reveal.js slides.</Description>
     <Authors>Karlkim Suwanmongkol</Authors>
     <PackageTags>F#;markdown;reveal.js;slides</PackageTags>
     <RepositoryUrl>https://github.com/fsprojects/FsReveal</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/fsprojects/FsReveal</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,10 +24,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" />
     <None Include="template.html" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/" />
     <None Include="template.cdn.html" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/" />
     <None Include="fsreveal.css" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/" />
-    <Content Include="reveal.js\**\*" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/reveal.js/" />
+    <Content Include="reveal.js\**\*" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="content/reveal.js/" Condition="Exists('reveal.js')" />
   </ItemGroup>
 
   <ItemGroup>

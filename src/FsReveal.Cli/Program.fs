@@ -93,7 +93,7 @@ let startWatcher (input: string) (outputDir: string) =
 let main argv =
     let input =
         if argv.Length > 0 then argv.[0]
-        else Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "docs", "slides", "simple-slides.md")
+        else Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "presentation.md")
     let outputDir =
         if argv.Length > 1 then argv.[1]
         else Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "output")
