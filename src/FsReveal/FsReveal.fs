@@ -4,15 +4,17 @@ open System
 open System.IO
 open System.Collections.Generic
 open System.Text
-open FSharp.Literate
-open FSharp.Markdown
-open FSharp.Markdown.Html
+open FSharp.Formatting.Literate
+open FSharp.Formatting.Markdown
 
 module FsRevealHelper = 
-    // used to change the working directory
-    let mutable RevealJsFolder = __SOURCE_DIRECTORY__
-    let mutable TemplateFile = Path.Combine(__SOURCE_DIRECTORY__,"template.html")
-    let mutable StyleFile = Path.Combine(__SOURCE_DIRECTORY__,"fsreveal.css")
+    // Resolve assets relative to the location of the running assembly, so behavior
+    // does not depend on the current working directory. Override these properties
+    // before generation if you want to use assets from another location.
+    let private assetsDir = AppContext.BaseDirectory
+    let mutable RevealJsFolder = Path.Combine(assetsDir, "reveal.js")
+    let mutable TemplateFile = Path.Combine(assetsDir, "template.html")
+    let mutable StyleFile = Path.Combine(assetsDir, "fsreveal.css")
 
 type FsReveal private() = 
     static let defaultFileName (other:FileInfo) optInput = 
@@ -20,16 +22,27 @@ type FsReveal private() =
         | Some fn -> fn
         | None -> other.Name.Replace(other.Extension, ".html")
 
-    static let generateOutput outDir outFile presentation = 
+    static let generateOutput outDir outFile (presentation: Presentation)= 
         if Directory.Exists outDir |> not then 
             Directory.CreateDirectory outDir |> ignore
             printfn "Creating %s.." outDir
-        printfn "Copy reveal.js files from %s to %s" FsRevealHelper.RevealJsFolder outDir
-        copyFiles (fun f -> f.ToLower().Contains("index.html")) FsRevealHelper.RevealJsFolder outDir
-        // delete overhead
-        File.Delete(outDir @@ "README.md")
-        let di = DirectoryInfo(outDir @@ "test")
-        if di.Exists then di.Delete(true)
+        let revealJsFolder =
+            if RevealJs.LooksValid FsRevealHelper.RevealJsFolder then FsRevealHelper.RevealJsFolder
+            else
+                try RevealJs.Ensure FsRevealHelper.RevealJsFolder
+                with ex ->
+                    printfn "Reveal.js not available (%s). Skipping copy; template may use CDN." ex.Message
+                    FsRevealHelper.RevealJsFolder
+        if Directory.Exists revealJsFolder then
+            printfn "Copy reveal.js files from %s to %s" revealJsFolder outDir
+            copyFiles (fun f -> f.ToLower().Contains("index.html")) revealJsFolder outDir
+            // delete overhead
+            let readme = outDir @@ "README.md"
+            if File.Exists readme then File.Delete(readme)
+            let di = DirectoryInfo(outDir @@ "test")
+            if di.Exists then di.Delete(true)
+        else
+            printfn "Reveal.js folder not found at %s (skipping copy; template may use CDN)" revealJsFolder
         let template = File.ReadAllText(FsRevealHelper.TemplateFile)
         printfn "Apply template : %s" FsRevealHelper.TemplateFile
         let output = Formatting.GenerateHTML template presentation
@@ -39,12 +52,18 @@ type FsReveal private() =
         if Directory.Exists cssDir |> not then 
             Directory.CreateDirectory cssDir |> ignore
             printfn "Creating %s.." cssDir
-
-        File.Copy(FsRevealHelper.StyleFile, cssDir @@ "fsreveal.css", true)
+        if File.Exists FsRevealHelper.StyleFile then
+            File.Copy(FsRevealHelper.StyleFile, cssDir @@ "fsreveal.css", true)
+        else
+            printfn "Style file not found: %s" FsRevealHelper.StyleFile
 
     static let getPresentationFromScriptLines fsxFile fsiEvaluator lines = 
         let fsx = Formatting.preprocessing lines
-        Literate.ParseScriptString(fsx, ?path=Option.map Path.GetFullPath fsxFile, ?fsiEvaluator = fsiEvaluator) 
+        let evaluator =
+            match fsiEvaluator with
+            | Some _ -> fsiEvaluator
+            | None -> Some (new FSharp.Formatting.Literate.Evaluation.FsiEvaluator() :> FSharp.Formatting.Literate.Evaluation.IFsiEvaluator)
+        Literate.ParseScriptString(fsx, ?path=Option.map Path.GetFullPath fsxFile, ?fsiEvaluator = evaluator) 
         |> getPresentation
     
     static let getPresentationFromMarkdownLines mdFile fsiEvaluator lines = 
